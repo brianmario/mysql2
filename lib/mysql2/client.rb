@@ -248,7 +248,7 @@ module Mysql2
       return {} unless info
 
       info_hash = {}
-      info.split.each_slice(2) { |s| info_hash[s[0].downcase.delete(':').to_sym] = s[1].to_i }
+      info.scan(/(\S.*?): (\d+)/) { |name, count| info_hash[name.downcase.tr(' ', '_').to_sym] = count.to_i }
       info_hash
     end
 

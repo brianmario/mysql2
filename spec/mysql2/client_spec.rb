@@ -1048,6 +1048,15 @@ RSpec.describe Mysql2::Client do # rubocop:disable Metrics/BlockLength
 
         @client.query "DROP TABLE infoTest"
       end
+
+      it "should retrieve it for an UPDATE" do
+        @client.query "CREATE TEMPORARY TABLE infoTest (blah INT(11))"
+        @client.query "INSERT INTO infoTest (blah) VALUES (1234),(4535)"
+        @client.query "UPDATE infoTest SET blah = 1234"
+
+        expect(@client.query_info).to eql(rows_matched: 2, changed: 1, warnings: 0)
+        expect(@client.query_info_string).to eq('Rows matched: 2  Changed: 1  Warnings: 0')
+      end
     end
   end
 

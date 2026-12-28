@@ -14,9 +14,19 @@ jobs:
           # (mysqld.exe, mysql.exe on PATH), but no running instance -- same as
           # a fresh local dev machine, so set it up the same way ci/setup.sh
           # does for the other platforms rather than relying on a service.
-          - {os: windows-2025, ruby: '4.0'}
-          - {os: windows-2025, ruby: '3.4'}
-          - {os: windows-2022, ruby: '3.0'}
+          - {os: windows-2025, ruby: '4.1', mingw: libmariadbclient}
+          - {os: windows-2025, ruby: '4.0', mingw: libmariadbclient}
+          - {os: windows-2025, ruby: '3.4', mingw: libmariadbclient}
+          # Ruby 3.0 is the last RubyInstaller line on the msvcrt (MINGW64)
+          # MSYS2 environment rather than UCRT64. MSYS2 has deprecated MINGW64
+          # and started dropping its leaf packages (msys2.org/news,
+          # 2026-10-24), so mingw-w64-x86_64-libmariadbclient is no longer in
+          # the pacman repo and `pacman -S` fails with "target not found".
+          # The mirror still serves the last built package file, so install
+          # that one by URL instead -- the same file tasks/vendor_mysql.rake
+          # vendors into the x64-mingw32 precompiled gem (keep the version in
+          # step with CONNECTOR_VERSION there).
+          - {os: windows-2022, ruby: '3.0', mingw_pkg_url: 'https://mirror.msys2.org/mingw/mingw64/mingw-w64-x86_64-libmariadbclient-3.4.9-1-any.pkg.tar.zst'}
       fail-fast: false
     env:
       BUNDLE_WITHOUT: development
@@ -49,7 +59,13 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: false # need the MSYS2 package installed before 'bundle install' compiles the extension
-          mingw: libmariadbclient
+          mingw: ${{ matrix.mingw }}
+      # See the windows-2022 / Ruby 3.0 matrix entry for why this one row
+      # installs the package from a file URL rather than by name.
+      - if: matrix.mingw_pkg_url
+        run: |
+          pacman -Sy --noconfirm --noprogressbar
+          pacman -U --noconfirm --noprogressbar --needed '${{ matrix.mingw_pkg_url }}'
       # setup-ruby-pkgs installs the package but doesn't persist its bin/
       # directory (where mariadb_config.exe lives) onto PATH for later
       # steps. Getting a --with-mysql-dir flag to extconf.rb for the very

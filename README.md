@@ -938,7 +938,7 @@ As for field values themselves, I'm workin on it - but expect that soon.
 
 This gem is tested with the following Ruby versions on Linux and macOS:
 
-* Ruby MRI 2.7, 3.0, 3.1, 3.2, 3.3, 3.4, 4.0
+* Ruby MRI 2.7, 3.0, 3.1, 3.2, 3.3, 3.4, 4.0, 4.1
 
 This gem is tested with the following MySQL and MariaDB versions:
 

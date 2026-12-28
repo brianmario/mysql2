@@ -15,10 +15,11 @@ jobs:
         include:
           # Ruby 4.x on Ubuntu 26.04 LTS
           # db: mysql-innovation tracks the newest MySQL innovation release, not an LTS.
-          - {os: ubuntu-26.04, ruby: '4.0', db: mysql-innovation, allow_failure: true}
+          - {os: ubuntu-26.04, ruby: '4.1', db: mysql-innovation, allow_failure: true}
           - {os: ubuntu-26.04, ruby: 'head', db: mysql97, allow_failure: true}
 
           # Ruby 3.x / 4.x on Ubuntu 24.04 LTS
+          - {os: ubuntu-24.04, ruby: '4.1', db: mysql97}
           - {os: ubuntu-24.04, ruby: '4.0', db: mysql97}
           - {os: ubuntu-24.04, ruby: '4.0', db: mysql84}
           - {os: ubuntu-24.04, ruby: '3.4', db: mysql84}
@@ -39,6 +40,7 @@ jobs:
           # MariaDB LTS versions
           # db: ci/setup.sh installs the specified packages
 
+          - {os: ubuntu-24.04, ruby: '4.1', db: mariadb12.3}
           - {os: ubuntu-24.04, ruby: '4.0', db: mariadb12.3}
           - {os: ubuntu-24.04, ruby: '3.4', db: mariadb12.3}
           - {os: ubuntu-24.04, ruby: '4.0', db: mariadb11.8}
